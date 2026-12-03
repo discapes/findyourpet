@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your pet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+  :root { --paper: #FAF7F2; --ink: #1F1C19; --red: #C8102E; --grey: #8A847C; --line: #D9D3CA; --wob: 14px 18px 12px 20px / 18px 12px 20px 14px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 'Instrument Sans', system-ui, sans-serif; }
+  h1, .hand { font-family: 'Gochi Hand', cursive; font-weight: 400; }
+  h1 { font-size: 46px; margin: 0 0 18px; }
+  h1 em { color: var(--red); font-style: normal; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 24px 120px; }
+  .frame { position: absolute; inset: 0; border: 2.2px solid var(--ink); border-radius: var(--wob); filter: url(#rough); pointer-events: none; }
+  .box { position: relative; background: #fff; border-radius: var(--wob); }
+
+  /* Form */
+  .stage { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: end; }
+  #form { padding: 26px; display: grid; gap: 14px; }
+  #form label { display: grid; gap: 4px; font-size: 14px; color: var(--grey); }
+  #form input { position: relative; font: inherit; color: var(--ink); background: none; border: 0; padding: 9px 12px; outline: none; width: 100%; }
+  .field { position: relative; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .species { display: flex; gap: 10px; }
+  .species button { position: relative; font: 22px 'Gochi Hand', cursive; background: none; border: 0; padding: 4px 18px; cursor: pointer; color: var(--grey); }
+  .species button.on { color: var(--ink); }
+  .species button .frame { opacity: .25; }
+  .species button.on .frame { opacity: 1; }
+  .btn { position: relative; justify-self: start; font: 26px 'Gochi Hand', cursive; background: var(--red); color: #fff; border: 0; padding: 8px 30px; cursor: pointer; border-radius: var(--wob); }
+  #pet { width: 300px; }
+
+  /* Running layout: the pet sits on a sticky bar above the feed */
+  .running .stage { display: block; }
+  .running #form { display: none; }
+  .running #pet { position: sticky; top: 0; z-index: 5; width: 100%; height: 150px; display: flex; justify-content: center; background: linear-gradient(var(--paper) 85%, transparent); }
+  .running #pet svg { width: 190px; }
+  #feed { display: none; }
+  .running #feed { display: block; }
+
+  /* Feed steps */
+  .step { display: grid; grid-template-columns: 104px 1fr; gap: 14px; margin: 18px 0; }
+  .step > .kind { font-size: 14px; color: var(--grey); padding-top: 12px; }
+  .step > .kind .mini { width: 64px; height: 50px; margin-top: 2px; }
+  .say { font-size: 18px; padding-top: 8px; }
+  .query { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; font-weight: 600; }
+  .query svg { width: 18px; }
+  .sources { margin-top: 10px; display: grid; gap: 6px; }
+  .src { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 8px 14px; }
+  .src img, .page-head img { width: 18px; height: 18px; border-radius: 3px; }
+  .src .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src .d, .page-head .d, .src .c { color: var(--grey); font-size: 14px; }
+  .page { overflow: hidden; }
+  .page-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1.5px dashed var(--line); }
+  .lines { padding: 14px 16px; display: grid; gap: 9px; position: relative; }
+  .lines i { display: block; height: 8px; border-radius: 4px; background: var(--line); }
+  .scan { position: absolute; left: 0; right: 0; height: 26px; top: 0; background: linear-gradient(transparent, rgba(200,16,46,.16) 70%, var(--red) 70%, var(--red) 78%, transparent 78%); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+  .fact { position: relative; padding: 4px 12px; font-size: 15px; }
+  .fact .frame { border-width: 1.6px; border-color: var(--red); }
+  .thumbs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 14px 16px 16px; }
+  .thumb { position: relative; }
+  .thumb .ph { position: relative; aspect-ratio: 1; border-radius: 10px 12px 9px 13px; overflow: hidden; background: var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); transition: filter .5s; }
+  .thumb .cap { font-size: 12px; color: var(--grey); text-align: center; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb .ring { position: absolute; inset: -4px; border: 3px solid var(--red); border-radius: 13px 15px 12px 16px; opacity: 0; filter: url(#rough); }
+  .thumb.dim { opacity: .32; transition: opacity .4s; }
+  .thumb.hit img { filter: none; }
+  .thumb.hit .cap { color: var(--red); font-weight: 600; }
+  .compare { display: grid; grid-template-columns: 140px 30px 140px 1fr; align-items: center; gap: 14px; padding: 18px; }
+  .compare .ph { position: relative; aspect-ratio: 1; border-radius: 12px 16px 10px 18px; overflow: hidden; background: var(--paper); }
+  .compare .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .compare .ph .mini { width: 100%; height: 100%; }
+  .compare .ph-cap { font-size: 13px; color: var(--grey); text-align: center; margin-top: 4px; }
+  .vs { font: 26px 'Gochi Hand', cursive; text-align: center; color: var(--red); }
+  .checks { display: grid; gap: 6px; font-size: 16px; }
+  .check { display: flex; gap: 8px; align-items: baseline; opacity: 0; }
+  .check b { color: var(--red); font-family: 'Gochi Hand', cursive; font-size: 22px; line-height: 1; }
+  .meter { position: relative; height: 12px; border-radius: 6px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--red); }
+  .score { font: 24px 'Gochi Hand', cursive; color: var(--red); }
+  .match { display: grid; grid-template-columns: 240px 1fr; gap: 22px; padding: 22px; }
+  .match .frame { border-color: var(--red); border-width: 3px; }
+  .match .ph { aspect-ratio: 1; border-radius: 14px 18px 12px 20px; overflow: hidden; }
+  .match .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .match h2 { font: 34px/1.1 'Gochi Hand', cursive; margin: 4px 0 8px; color: var(--red); }
+  .match p { margin: 0 0 6px; }
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  .actions a { font: 22px 'Gochi Hand', cursive; text-decoration: none; padding: 6px 20px; border-radius: var(--wob); }
+  .actions .primary { background: var(--red); color: #fff; }
+  .drop-zone { display: flex; align-items: center; gap: 14px; padding: 8px; cursor: pointer; }
+  .drop-zone.over .frame { border-color: var(--red); }
+  #preview { width: 56px; height: 56px; object-fit: cover; border-radius: 10px 12px 9px 13px; }
+  .drop-text { color: var(--grey); font-size: 15px; }
+  .drop-text u { color: var(--red); text-decoration-thickness: 1.5px; }
+  #form .drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  #form .consent { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; cursor: pointer; }
+  #form .consent input { position: absolute; opacity: 0; width: 0; }
+  .box-tick { position: relative; flex: none; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 5px 7px 4px 6px; filter: url(#rough); }
+  .consent input:checked + .box-tick::after { content: '✓'; position: absolute; inset: -6px 0 0 3px; font: 24px 'Gochi Hand', cursive; color: var(--red); }
+  .watch { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+  .watch .favs { display: flex; gap: 6px; }
+  .watch .favs img { width: 20px; height: 20px; }
+  .fav { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 11px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 40px; font-size: 14px; }
+  .controls button { font: inherit; background: none; border: 1.5px solid var(--line); color: var(--grey); border-radius: 20px; padding: 3px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main id="app">
+  <h1>Find your <em>pet</em></h1>
+  <div class="stage">
+    <form id="form" class="box" autocomplete="off">
+      <span class="frame"></span>
+      <div class="species"><button type="button" data-species="dog"><span class="frame"></span>Dog</button><button type="button" data-species="cat" class="on"><span class="frame"></span>Cat</button></div>
+      <label class="drop">Photo<div class="field drop-zone"><span class="frame"></span><img id="preview" src="assets/your-cat.png" alt=""><span class="drop-text">Drop a photo here or <u>choose one</u></span><input id="photo" type="file" accept="image/*"></div></label>
+      <label>What does your pet look like?<div class="field"><span class="frame"></span><input id="desc" value="Black cat, white muzzle and chest, red collar"></div></label>
+      <div>
+        <label>Last seen<div class="field"><span class="frame"></span><input id="where" value="Leppävaara, Espoo, 1.12."></div></label>
+      </div>
+      <label class="consent"><input id="consent" type="checkbox" required checked><span class="box-tick"></span>I agree to my pet's photo and description being used for the search</label>
+      <button class="btn" id="go" type="submit">Start search</button>
+    </form>
+    <div id="pet"></div>
+  </div>
+  <div id="feed"></div>
+  <div class="controls">
+    <button data-state="idle">idle</button><button data-state="run">run</button><button data-state="found">found</button>
+    <button data-state="match">match</button><button data-state="watch">watch</button><button id="reset">reset</button>
+  </div>
+</main>
+<script type="module">
+  import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap/+esm';
+  import { createPet } from './mascot.js';
+  import { SOURCES, LISTINGS } from './demo-data.js';
+
+  const app = document.getElementById('app'), petEl = document.getElementById('pet'), feed = document.getElementById('feed');
+  let species = 'cat', pet = createPet(petEl, species), mini = null, run = 0, photoUrl = 'assets/your-cat.png';
+  pet.setState('idle');
+
+  // Some sites block cross-origin favicons: fall back to the domain's first letter.
+  const fav = s => `<img src="${s.favicon}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'fav',textContent:'${s.domain[0].toUpperCase()}'}))">`;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = iso => new Date(iso).toLocaleDateString('fi-FI', { day: 'numeric', month: 'numeric' });
+  const glass = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>';
+  const follow = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  const pop = (els, opts = {}) => gsap.from(els, { opacity: 0, y: 14, scale: .97, duration: .5, ease: 'back.out(1.8)', stagger: .12, ...opts });
+
+  // A feed step with a label column; the newest step carries the small running pet.
+  function step(kind) {
+    mini?.destroy();
+    const el = h(`<div class="step"><div class="kind">${kind}<div class="mini"></div></div><div class="content"></div></div>`);
+    feed.appendChild(el);
+    mini = createPet(el.querySelector('.mini'), species); mini.setState('run');
+    pop(el); follow();
+    return el.querySelector('.content');
+  }
+
+  async function think(text) {
+    const body = step('Thinking');
+    const say = body.appendChild(h('<div class="say"></div>'));
+    for (let i = 2; i < text.length + 2; i += 2) { say.textContent = text.slice(0, i); await sleep(14); }
+    await sleep(500);
+  }
+
+  async function search(query, sources) {
+    const body = step('Search');
+    body.appendChild(h(`<div class="box query"><span class="frame"></span>${glass}<span>${esc(query)}</span></div>`));
+    await sleep(700);
+    const list = body.appendChild(h('<div class="sources"></div>'));
+    const rows = sources.map(s => list.appendChild(h(`<div class="box src"><span class="frame" style="border-width:1.6px"></span>
+      ${fav(s)}<span class="t">${esc(s.title)} <span class="d">${s.domain}</span></span><span class="c">crawled ${fmt(s.crawled)}</span></div>`)));
+    pop(rows, { x: -20, y: 0 }); follow();
+    await sleep(600 + rows.length * 150);
+  }
+
+  async function read(src, { facts = [], listings = null }) {
+    const body = step('Reading');
+    const page = body.appendChild(h(`<div class="box page"><span class="frame"></span>
+      <div class="page-head">${fav(src)}<span>${esc(src.title)}</span><span class="d">${src.domain}, live</span></div>
+      <div class="lines">${[92, 78, 85, 60, 88, 70].map(w => `<i style="width:${w}%"></i>`).join('')}<div class="scan"></div></div></div>`));
+    follow();
+    const lines = page.querySelector('.lines');
+    await gsap.fromTo(page.querySelector('.scan'), { y: -26 }, { y: lines.offsetHeight, duration: 1.3, ease: 'power1.inOut' });
+    gsap.to(page.querySelector('.scan'), { opacity: 0, duration: .25 });
+    if (listings) {
+      gsap.to(lines, { height: 0, padding: 0, opacity: 0, duration: .4 });
+      const grid = page.appendChild(h('<div class="thumbs"></div>'));
+      const thumbs = listings.map(l => grid.appendChild(h(`<div class="thumb"><div class="ph"><img src="${l.img}" alt="" referrerpolicy="no-referrer"></div><div class="ring"></div><div class="cap">${esc(l.place)}</div></div>`)));
+      gsap.from(thumbs, { opacity: 0, scale: .4, y: 30, rotation: () => gsap.utils.random(-12, 12), duration: .55, ease: 'back.out(2)', stagger: .06 });
+      follow();
+      await sleep(600 + thumbs.length * 60);
+      // Look at each photo in turn: a red ring passes over; non-matches fade.
+      for (const [i, t] of thumbs.entries()) {
+        const ring = t.querySelector('.ring');
+        gsap.fromTo(ring, { opacity: 1, scale: 1.15 }, { scale: 1, duration: .15 });
+        await sleep(160);
+        if (listings[i].match) {
+          t.classList.add('hit'); pet.setState('found');
+          gsap.to(t, { scale: 1.12, duration: .4, ease: 'back.out(3)' });
+          await sleep(1200); pet.setState('run');
+        } else { gsap.to(ring, { opacity: 0, duration: .2 }); t.classList.add('dim'); }
+      }
+      await sleep(400);
+      return listings.find(l => l.match);
+    }
+    const chips = page.appendChild(h(`<div class="facts">${facts.map(f => `<span class="fact"><span class="frame"></span>${esc(f)}</span>`).join('')}</div>`));
+    pop(chips.children, { scale: .6 });
+    await sleep(500 + facts.length * 250);
+  }
+
+  async function compare(l, checks) {
+    const body = step('Comparing');
+    const mine = photoUrl ? `<img src="${photoUrl}" alt="">` : '<div class="mini"></div>';
+    const box = body.appendChild(h(`<div class="box compare"><span class="frame"></span>
+      <div><div class="ph">${mine}</div><div class="ph-cap">Your cat</div></div><div class="vs">vs</div>
+      <div><div class="ph"><img src="${l.full || l.img}" alt="" referrerpolicy="no-referrer"></div><div class="ph-cap">${esc(l.place)}, ${l.date.slice(0, 5)}</div></div>
+      <div><div class="checks">${checks.map(c => `<div class="check"><b>✓</b><span>${esc(c)}</span></div>`).join('')}</div>
+      <div class="meter"><i></i></div><div class="score">0%</div></div></div>`));
+    if (!photoUrl) createPet(box.querySelector('.ph .mini'), species).setState('idle');
+    follow();
+    for (const c of box.querySelectorAll('.check')) { gsap.fromTo(c, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: .35 }); await sleep(450); }
+    const score = { v: 0 };
+    gsap.to(box.querySelector('.meter i'), { width: '91%', duration: 1.2, ease: 'power2.out' });
+    await gsap.to(score, { v: 91, duration: 1.2, ease: 'power2.out', onUpdate: () => box.querySelector('.score').textContent = `${Math.round(score.v)}% match` });
+    await sleep(500);
+  }
+
+  async function match(l) {
+    const body = step('Match');
+    mini?.destroy(); mini = null;
+    pet.setState('match');
+    const card = body.appendChild(h(`<div class="box match"><span class="frame"></span>
+      <div class="ph"><img src="${l.full || l.img}" alt=""" referrerpolicy="no-referrer"></div>
+      <div><h2>This could be your cat</h2>
+        <p>${esc(l.text)}</p>
+        <p style="color:var(--grey)">Seen in ${esc(l.place)} on ${l.date}, posted on karkurit.fi</p>
+        <div class="actions"><a class="primary" href="${l.url}" target="_blank" rel="noopener">Open listing</a>
+</div></div></div>`));
+    gsap.from(card, { scale: .7, opacity: 0, duration: .7, ease: 'elastic.out(1, .6)' });
+    follow();
+    await sleep(4500);
+  }
+
+  async function watch(sources) {
+    const body = step('Watching');
+    mini?.destroy(); mini = null;
+    pet.setState('watch');
+    const el = body.appendChild(h(`<div class="box watch"><span class="frame"></span>
+      <div class="favs">${sources.map(fav).join('')}</div>
+      <span>Still watching ${sources.length} sources. Next check in <b class="cd">10:00</b></span></div>`));
+    follow();
+    let s = 600;
+    const id = run;
+    while (s-- > 0 && id === run) { await sleep(1000); el.querySelector('.cd').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  }
+
+  async function demo() {
+    const id = ++run, alive = () => id === run;
+    const where = document.getElementById('where').value;
+    gsap.to(petEl, { y: -30, duration: .2, yoyo: true, repeat: 1, ease: 'power2.out' });
+    await sleep(400);
+    app.classList.add('running'); pet.setState('run');
+    gsap.from(petEl.querySelector('svg'), { x: 260, duration: .7, ease: 'power3.out' });
+    const [espoo, viikki, karkurit] = SOURCES;
+    const steps = [
+      () => think(`A black cat with a white muzzle, last seen in ${where} Espoo's strays go to the Viikki shelter, and owners post sightings on karkurit.fi. Starting there.`),
+      () => search('löytöeläimet Espoo kissa', SOURCES),
+      () => read(espoo, { facts: ['Espoo, Kauniainen and Kirkkonummi strays go to Viikki', 'Held 15 days'] }),
+      () => read(viikki, { facts: ['Shelter for Helsinki, Espoo, Vantaa, Kauniainen, Kirkkonummi'] }),
+      () => read(karkurit, { listings: LISTINGS }),
+    ];
+    for (const s of steps) { if (!alive()) return; await s(); }
+    const hit = LISTINGS.find(l => l.match);
+    if (!alive()) return;
+    await compare(hit, ['Black coat', 'White around the muzzle', 'Seen in Mäkkylä, 2 km from Leppävaara', 'Seen 2.12, the day after she went missing']);
+    if (!alive()) return;
+    await match(hit);
+    if (!alive()) return;
+    await watch([espoo, viikki, karkurit]);
+  }
+
+  document.getElementById('form').onsubmit = e => { e.preventDefault(); demo(); };
+  const zone = document.querySelector('.drop-zone');
+  document.getElementById('photo').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    photoUrl = URL.createObjectURL(f); document.getElementById('preview').src = photoUrl;
+    gsap.from('#preview', { scale: .5, rotation: -10, duration: .5, ease: 'back.out(3)' });
+  };
+  ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, () => zone.classList.add('over')));
+  ['dragleave', 'drop'].forEach(t => zone.addEventListener(t, () => zone.classList.remove('over')));
+  document.getElementById('reset').onclick = () => { run++; mini?.destroy(); mini = null; feed.innerHTML = ''; app.classList.remove('running'); pet.setState('idle'); };
+  document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => pet.setState(b.dataset.state));
+  document.querySelectorAll('[data-species]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-species]').forEach(x => x.classList.toggle('on', x === b));
+    species = b.dataset.species; pet.destroy(); pet = createPet(petEl, species); pet.setState('idle');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.pt
+*.pth
+*.safetensors
+app/data/findyourpet.db
+app/data/uploads/
+.DS_Store

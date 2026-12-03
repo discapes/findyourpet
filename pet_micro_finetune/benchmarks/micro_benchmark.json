@@ -1,0 +1,73 @@
+{
+  "hardware": "NVIDIA B200",
+  "n_unseen_test_pets": 100,
+  "n_shelter_distractors": 2289,
+  "total_benchmark_wall_sec": 70.93,
+  "speed": {
+    "mean_finetune_total_ms": 669.5,
+    "p50_finetune_total_ms": 663.9,
+    "p95_finetune_total_ms": 760.6,
+    "mean_grad_steps_only_ms": 251.0,
+    "custom_models_per_minute_1xB200": 89.6,
+    "mean_gallery_scan_ms": 0.45,
+    "scan_throughput_photos_per_sec": 5097519.0,
+    "mean_adapter_size_kb": 834.7
+  },
+  "methods": {
+    "zeroshot_dinov2_large": {
+      "recall_at_1": 68.0,
+      "recall_at_5": 82.0,
+      "recall_at_10": 86.0,
+      "mrr": 0.7454,
+      "hard50_roc_auc": 0.9014,
+      "hard50_fpr_at_95tpr": 54.66,
+      "mean_pos_score": 0.7485,
+      "mean_hardest_neg": 0.7099,
+      "mean_margin": 0.0386
+    },
+    "zeroshot_siglip_so400m": {
+      "recall_at_1": 17.0,
+      "recall_at_5": 31.0,
+      "recall_at_10": 35.0,
+      "mrr": 0.2398,
+      "hard50_roc_auc": 0.465,
+      "hard50_fpr_at_95tpr": 99.02,
+      "mean_pos_score": 0.8325,
+      "mean_hardest_neg": 0.8865,
+      "mean_margin": -0.054
+    },
+    "zeroshot_dual_fused": {
+      "recall_at_1": 59.0,
+      "recall_at_5": 77.0,
+      "recall_at_10": 85.0,
+      "mrr": 0.6712,
+      "hard50_roc_auc": 0.8434,
+      "hard50_fpr_at_95tpr": 60.66,
+      "mean_pos_score": 0.7917,
+      "mean_hardest_neg": 0.7832,
+      "mean_margin": 0.0084
+    },
+    "ours_per_pet_micro_finetune_prob": {
+      "recall_at_1": 93.0,
+      "recall_at_5": 99.0,
+      "recall_at_10": 99.0,
+      "mrr": 0.9591,
+      "hard50_roc_auc": 0.997,
+      "hard50_fpr_at_95tpr": 0.36,
+      "mean_pos_score": 0.9468,
+      "mean_hardest_neg": 0.5443,
+      "mean_margin": 0.4026
+    },
+    "ours_per_pet_micro_finetune_cos": {
+      "recall_at_1": 96.0,
+      "recall_at_5": 99.0,
+      "recall_at_10": 99.0,
+      "mrr": 0.9758,
+      "hard50_roc_auc": 0.9982,
+      "hard50_fpr_at_95tpr": 0.34,
+      "mean_pos_score": 0.976,
+      "mean_hardest_neg": 0.534,
+      "mean_margin": 0.442
+    }
+  }
+}

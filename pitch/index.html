@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your pet: pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+  :root { --paper: #FAF7F2; --ink: #1F1C19; --red: #C8102E; --grey: #8A847C; --line: #D9D3CA; --wob: 14px 18px 12px 20px / 18px 12px 20px 14px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+  body { color: var(--ink); font: 26px/1.4 'Instrument Sans', system-ui, sans-serif; }
+  h1, h2, .hand { font-family: 'Gochi Hand', cursive; font-weight: 400; }
+  h1 { font-size: 92px; line-height: 1; margin: 0; }
+  h2 { font-size: 64px; line-height: 1.05; margin: 0 0 36px; }
+  em { color: var(--red); font-style: normal; }
+  p { margin: 0; }
+  .muted { color: var(--grey); }
+
+  /* 1280×720 stage scaled to the window */
+  #deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; padding: 64px 80px; background: var(--paper); visibility: hidden; overflow: hidden; }
+  .slide.on { visibility: visible; }
+
+  .frame { position: absolute; inset: 0; border: 2.4px solid var(--ink); border-radius: var(--wob); filter: url(#rough); pointer-events: none; }
+  .box { position: relative; background: #fff; border-radius: var(--wob); }
+  .red .frame { border-color: var(--red); border-width: 3px; }
+  .pet { position: absolute; }
+
+  /* 1 Problem */
+  .problem h2 { position: relative; z-index: 2; max-width: 640px; font-size: 58px; }
+  .problem .lede { position: relative; z-index: 2; max-width: 520px; font-size: 30px; }
+  .polaroid { position: absolute; width: 172px; padding: 10px 10px 6px; background: #fff; border-radius: 8px 10px 7px 11px; }
+  .polaroid .ph { aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--line); }
+  .polaroid img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); }
+  .polaroid .cap { font: 22px 'Gochi Hand', cursive; text-align: center; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site { position: absolute; padding: 8px 18px; font-size: 20px; color: var(--grey); background: #fff; border-radius: var(--wob); white-space: nowrap; }
+  .problem .pet { left: 60px; bottom: 10px; width: 300px; }
+
+  /* 2 How it works */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 46px; margin-top: 10px; }
+  .flow .box { padding: 26px 22px; min-height: 250px; display: grid; align-content: start; gap: 12px; }
+  .flow .num { font: 48px/1 'Gochi Hand', cursive; color: var(--red); }
+  .flow .tool { font: 30px/1 'Gochi Hand', cursive; }
+  .flow .box p { font-size: 22px; }
+  .flow .box + .box::before { content: '→'; position: absolute; left: -40px; top: 100px; font: 40px 'Gochi Hand', cursive; color: var(--red); }
+  .how .pet { right: 70px; bottom: 6px; width: 230px; }
+
+  /* 3 Who pays */
+  .pays { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .money { display: grid; gap: 22px; }
+  .money .box { padding: 22px 28px; }
+  .big { font: 84px/1 'Gochi Hand', cursive; color: var(--red); }
+  .buyers { display: grid; gap: 16px; font-size: 26px; }
+  .buyers div { display: flex; gap: 14px; align-items: baseline; }
+  .buyers b { font: 32px/1 'Gochi Hand', cursive; color: var(--red); font-weight: 400; }
+  .who .pet { right: 80px; bottom: 6px; width: 230px; }
+
+  /* 4 Close */
+  .close { display: grid; place-items: center; text-align: center; align-content: center; gap: 22px; }
+  .close h1 { font-size: 150px; }
+  .close .lede { font-size: 32px; max-width: 900px; }
+  .close .url { font: 40px 'Gochi Hand', cursive; color: var(--red); }
+  .close .pair { display: flex; gap: 40px; height: 210px; }
+  .close .pair > div { width: 240px; }
+
+  /* Backup */
+  .rows { display: grid; gap: 14px; }
+  .rows .box { display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 16px 26px; font-size: 22px; align-items: baseline; }
+  .rows .k { font: 32px/1 'Gochi Hand', cursive; }
+  .chain { display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
+  .chain .box { padding: 16px 20px; font-size: 21px; flex: 1; min-height: 150px; }
+  .chain .box .k { font: 30px/1.1 'Gochi Hand', cursive; display: block; margin-bottom: 6px; }
+  .chain .arrow { font: 40px 'Gochi Hand', cursive; color: var(--red); }
+  code { font: 19px ui-monospace, monospace; background: var(--paper); padding: 1px 6px; border-radius: 4px; }
+
+  .chart { display: grid; gap: 22px; margin-top: 8px; }
+  .bar { display: grid; grid-template-columns: 300px 1fr 110px; gap: 20px; align-items: center; font-size: 24px; }
+  .bar .track { position: relative; height: 44px; }
+  .bar .fill { height: 100%; background: var(--grey); border-radius: 0 6px 6px 0; }
+  .bar.ours .fill { background: var(--red); }
+  .bar.ours, .bar.ours .v { color: var(--red); }
+  .bar .v { font: 40px/1 'Gochi Hand', cursive; text-align: right; }
+  .bar .track:hover .fill { opacity: .85; }
+  .note { margin-top: 34px; font-size: 22px; color: var(--grey); max-width: 1000px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .two .box { padding: 26px 30px; display: grid; gap: 12px; align-content: start; font-size: 23px; }
+  .two .k { font: 38px/1 'Gochi Hand', cursive; color: var(--red); }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <section class="slide problem">
+    <h2>Lost your pet?<br>We'll <em>find it</em> for you</h2>
+    <p class="lede">A shelter keeps a found pet for <em style="white-space:nowrap">15 days</em>, then rehomes it. Its photo sits on one of dozens of small shelter sites and Facebook groups that owners check by hand.</p>
+    <div id="polaroids"></div>
+    <div class="pet" data-pet="dog" data-state="found"></div>
+  </section>
+
+  <section class="slide how">
+    <h2>We watch them all, <em>24/7</em></h2>
+    <div class="flow">
+      <div class="box"><span class="frame"></span><span class="num">1</span><span class="tool">Owner</span><p>Drops a photo, a description and where the pet was last seen.</p></div>
+      <div class="box"><span class="frame"></span><span class="num">2</span><span class="tool">Keenable</span><p>Search finds the shelter and lost-and-found pages nearby. Monitors check them every 10 minutes.</p></div>
+      <div class="box"><span class="frame"></span><span class="num">3</span><span class="tool">Re-ID on Verda</span><p>Live Fetch pulls each new animal. Our model compares it with the owner's photo.</p></div>
+      <div class="box red"><span class="frame"></span><span class="num">4</span><span class="tool">Match</span><p>The animal's photo, where it was found and the shelter's phone number.</p></div>
+    </div>
+    <div class="pet" data-pet="dog" data-state="run"></div>
+  </section>
+
+  <section class="slide who">
+    <h2>Insurers pay. <em>Owners never do.</em></h2>
+    <div class="pays">
+      <div class="money">
+        <div class="box"><span class="frame"></span><div class="big">€500</div><p>buys 100 searches through <b>CREEM</b> checkout</p></div>
+        <div class="box red"><span class="frame"></span><div class="big">€5</div><p>per lost pet, watched for 30 days</p></div>
+      </div>
+      <div class="buyers">
+        <p>If an insured dog is still missing after 3 months, the insurer pays out its full value. Finding one dog pays for hundreds of searches.</p>
+        <div><b>✓</b><span>Pet insurers</span></div>
+        <div><b>✓</b><span>Microchip registries</span></div>
+        <div><b>✓</b><span>GPS-collar brands</span></div>
+      </div>
+    </div>
+    <div class="pet" data-pet="cat" data-state="idle"></div>
+  </section>
+
+  <section class="slide close">
+    <div class="pair"><div data-pet="dog" data-state="match"></div><div data-pet="cat" data-state="match"></div></div>
+    <h1>Find your <em>pet</em></h1>
+    <p class="lede">The moment your pet shows up on any shelter page, you see it and the number to call.</p>
+    <p class="url">findyourpet.now</p>
+  </section>
+
+  <!-- Backup slides for Q&A -->
+
+  <section class="slide">
+    <h2><em>Keenable</em> runs the search</h2>
+    <div class="rows">
+      <div class="box"><span class="frame"></span><span class="k">Search</span><span>Finds found-animal sources near the last-seen place. 76 Finnish and Swedish pages from 5 queries.</span></div>
+      <div class="box"><span class="frame"></span><span class="k">Page monitors</span><span>Watch each source every 10 minutes and call our webhook when it changes.</span></div>
+      <div class="box"><span class="frame"></span><span class="k">Live Fetch</span><span>Reads the page fresh with a JSON Schema: species, colour, date, place, photo URL, listing URL, shelter phone.</span></div>
+      <div class="box"><span class="frame"></span><span class="k">Search monitors</span><span>Catch found-animal posts anywhere else on the web.</span></div>
+    </div>
+    <p class="note">karkurit.fi parses 18 of 18 animals with photos. Shelter pages that load listings by JavaScript are the gap.</p>
+  </section>
+
+  <section class="slide">
+    <h2><em>CREEM</em> runs the money</h2>
+    <div class="chain">
+      <div class="box"><span class="frame"></span><span class="k">Checkout</span>Insurer buys a credit pack</div>
+      <span class="arrow">→</span>
+      <div class="box"><span class="frame"></span><span class="k">Webhook</span><code>checkout.completed</code>, HMAC verified</div>
+      <span class="arrow">→</span>
+      <div class="box"><span class="frame"></span><span class="k">Credits</span>100 searches on the insurer's ledger</div>
+      <span class="arrow">→</span>
+      <div class="box red"><span class="frame"></span><span class="k">Debit</span>One credit per search an owner opens</div>
+    </div>
+    <div class="rows">
+      <div class="box"><span class="frame"></span><span class="k">Idempotent</span><span>Each search debits with its own idempotency key, so a retry never charges twice.</span></div>
+      <div class="box"><span class="frame"></span><span class="k">Empty balance</span><span>An overdraft returns <code>insufficient_balance</code>, so a balance never goes negative.</span></div>
+      <div class="box"><span class="frame"></span><span class="k">Merchant of Record</span><span>CREEM handles VAT, invoices and refunds for every partner.</span></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>Does the matching work?</h2>
+    <p class="muted" style="margin-bottom:30px">Top-1 accuracy: shelter-style photo matched to the owner's photo, 3,537 test pets</p>
+    <div class="chart">
+      <div class="bar"><span>CLIP ViT-L/14</span><div class="track" title="CLIP ViT-L/14, zero-shot: 44.5%"><div class="fill" style="width:44.5%"></div></div><span class="v">44.5%</span></div>
+      <div class="bar"><span>DINOv2-Large</span><div class="track" title="DINOv2-Large, zero-shot: 94.4%"><div class="fill" style="width:94.37%"></div></div><span class="v">94.4%</span></div>
+      <div class="bar ours"><span>Arctic-Pet-ReID</span><div class="track" title="Arctic-Pet-ReID, fine-tuned: 98.7%"><div class="fill" style="width:98.7%"></div></div><span class="v">98.7%</span></div>
+    </div>
+    <p class="note">DINOv2-Large fine-tuned contrastively on 8× H100 with shelter-camera augmentations. Each lost pet also gets its own fine-tuned head in 0.67 s on one B200.</p>
+  </section>
+
+  <section class="slide">
+    <h2>Pricing and privacy</h2>
+    <div class="two">
+      <div class="box"><span class="frame"></span><span class="k">Pricing</span>
+        <p>€5 a search, sold in packs of 100.</p>
+        <p>CREEM's fee is 3.9% + $0.40 per pack.</p>
+        <p>Keenable gives 100,000 free requests a month, then $4 per 1,000.</p>
+      </div>
+      <div class="box"><span class="frame"></span><span class="k">Privacy</span>
+        <p>The owner ticks a consent box before their photo is used.</p>
+        <p>We read only public listings.</p>
+        <p>Matches go to the owner, who calls the shelter.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script type="module">
+  import { createPet } from '../mascot/mascot.js';
+  import { LISTINGS } from '../mascot/demo-data.js';
+
+  const deck = document.getElementById('deck'), slides = [...deck.querySelectorAll('.slide')];
+  const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+  // Problem slide: real karkurit.fi listings and shelter domains, scattered like pinned notes.
+  const spots = [[700, 70, -6], [900, 110, 5], [1080, 60, -3], [760, 300, 4], [960, 330, -5], [1100, 290, 7]];
+  document.getElementById('polaroids').innerHTML =
+    LISTINGS.filter(l => !l.match && l.place !== 'Äänekoski').slice(0, spots.length).map((l, i) => {
+      const [x, y, r] = spots[i];
+      return `<div class="polaroid" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)"><span class="frame"></span>
+        <div class="ph"><img src="${l.img}" alt="" referrerpolicy="no-referrer"></div><div class="cap">${esc(l.place)}</div></div>`;
+    }).join('') +
+    [['viikinloytoelaintalo.fi', 700, 560, -3], ['karkurit.fi', 1010, 540, 4], ['onnentassu.fi', 560, 460, 3],
+     ['Facebook: Kadonneet ja löytyneet eläimet', 620, 640, -2], ['psey.net', 1100, 620, -4]]
+      .map(([t, x, y, r]) => `<div class="site" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)"><span class="frame"></span>${t}</div>`).join('');
+
+  // Mascots live only while their slide is shown.
+  let pets = [], i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    pets.forEach(p => p.destroy());
+    pets = [...slides[i].querySelectorAll('[data-pet]')].map(el => {
+      const p = createPet(el, el.dataset.pet); p.setState(el.dataset.state); return p;
+    });
+    history.replaceState(null, '', `#${i + 1}`);
+  }
+
+  const fit = () => deck.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1280, innerHeight / 720)})`;
+  addEventListener('resize', fit); fit();
+
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) show(i + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) show(i - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else return;
+    e.preventDefault();
+  });
+  addEventListener('click', e => show(i + (e.clientX > innerWidth / 3 ? 1 : -1)));
+  const fromHash = () => show((parseInt(location.hash.slice(1)) || 1) - 1);
+  addEventListener('hashchange', fromHash); fromHash();
+</script>
+</body>
+</html>

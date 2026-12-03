@@ -1,0 +1,364 @@
+{
+  "hardware": "NVIDIA B200",
+  "base_model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "total_pipeline_sec": 417.8,
+  "training": {
+    "train_wall_sec": 177.5,
+    "epochs": 2,
+    "n_train_samples": 300,
+    "optimizer_steps": 75,
+    "peak_vram_gb": 31.12,
+    "initial_loss": 1.8771,
+    "final_loss": 0.0401,
+    "loss_history": [
+      {
+        "step": 1,
+        "loss": 1.8771
+      },
+      {
+        "step": 2,
+        "loss": 1.4954
+      },
+      {
+        "step": 3,
+        "loss": 1.1639
+      },
+      {
+        "step": 4,
+        "loss": 0.9426
+      },
+      {
+        "step": 5,
+        "loss": 0.7106
+      },
+      {
+        "step": 6,
+        "loss": 0.5145
+      },
+      {
+        "step": 7,
+        "loss": 0.3184
+      },
+      {
+        "step": 8,
+        "loss": 0.1715
+      },
+      {
+        "step": 9,
+        "loss": 0.0961
+      },
+      {
+        "step": 10,
+        "loss": 0.0657
+      },
+      {
+        "step": 11,
+        "loss": 0.0642
+      },
+      {
+        "step": 12,
+        "loss": 0.0635
+      },
+      {
+        "step": 13,
+        "loss": 0.0409
+      },
+      {
+        "step": 14,
+        "loss": 0.0314
+      },
+      {
+        "step": 15,
+        "loss": 0.0352
+      },
+      {
+        "step": 16,
+        "loss": 0.0309
+      },
+      {
+        "step": 17,
+        "loss": 0.0426
+      },
+      {
+        "step": 18,
+        "loss": 0.0328
+      },
+      {
+        "step": 19,
+        "loss": 0.0321
+      },
+      {
+        "step": 20,
+        "loss": 0.0286
+      },
+      {
+        "step": 21,
+        "loss": 0.0401
+      },
+      {
+        "step": 22,
+        "loss": 0.0286
+      },
+      {
+        "step": 23,
+        "loss": 0.0312
+      },
+      {
+        "step": 24,
+        "loss": 0.0266
+      },
+      {
+        "step": 25,
+        "loss": 0.038
+      },
+      {
+        "step": 26,
+        "loss": 0.0284
+      },
+      {
+        "step": 27,
+        "loss": 0.0368
+      },
+      {
+        "step": 28,
+        "loss": 0.0311
+      },
+      {
+        "step": 29,
+        "loss": 0.026
+      },
+      {
+        "step": 30,
+        "loss": 0.0285
+      },
+      {
+        "step": 31,
+        "loss": 0.0436
+      },
+      {
+        "step": 32,
+        "loss": 0.0288
+      },
+      {
+        "step": 33,
+        "loss": 0.021
+      },
+      {
+        "step": 34,
+        "loss": 0.0277
+      },
+      {
+        "step": 35,
+        "loss": 0.0327
+      },
+      {
+        "step": 36,
+        "loss": 0.031
+      },
+      {
+        "step": 37,
+        "loss": 0.0198
+      },
+      {
+        "step": 38,
+        "loss": 0.0225
+      },
+      {
+        "step": 39,
+        "loss": 0.0338
+      },
+      {
+        "step": 40,
+        "loss": 0.035
+      },
+      {
+        "step": 41,
+        "loss": 0.0252
+      },
+      {
+        "step": 42,
+        "loss": 0.0349
+      },
+      {
+        "step": 43,
+        "loss": 0.0251
+      },
+      {
+        "step": 44,
+        "loss": 0.0289
+      },
+      {
+        "step": 45,
+        "loss": 0.0277
+      },
+      {
+        "step": 46,
+        "loss": 0.0239
+      },
+      {
+        "step": 47,
+        "loss": 0.025
+      },
+      {
+        "step": 48,
+        "loss": 0.0233
+      },
+      {
+        "step": 49,
+        "loss": 0.0322
+      },
+      {
+        "step": 50,
+        "loss": 0.0262
+      },
+      {
+        "step": 51,
+        "loss": 0.0252
+      },
+      {
+        "step": 52,
+        "loss": 0.0302
+      },
+      {
+        "step": 53,
+        "loss": 0.0296
+      },
+      {
+        "step": 54,
+        "loss": 0.0331
+      },
+      {
+        "step": 55,
+        "loss": 0.0282
+      },
+      {
+        "step": 56,
+        "loss": 0.0342
+      },
+      {
+        "step": 57,
+        "loss": 0.033
+      },
+      {
+        "step": 58,
+        "loss": 0.0299
+      },
+      {
+        "step": 59,
+        "loss": 0.0262
+      },
+      {
+        "step": 60,
+        "loss": 0.0279
+      },
+      {
+        "step": 61,
+        "loss": 0.0329
+      },
+      {
+        "step": 62,
+        "loss": 0.0234
+      },
+      {
+        "step": 63,
+        "loss": 0.0237
+      },
+      {
+        "step": 64,
+        "loss": 0.0285
+      },
+      {
+        "step": 65,
+        "loss": 0.0348
+      },
+      {
+        "step": 66,
+        "loss": 0.0301
+      },
+      {
+        "step": 67,
+        "loss": 0.0217
+      },
+      {
+        "step": 68,
+        "loss": 0.0264
+      },
+      {
+        "step": 69,
+        "loss": 0.028
+      },
+      {
+        "step": 70,
+        "loss": 0.0356
+      },
+      {
+        "step": 71,
+        "loss": 0.0267
+      },
+      {
+        "step": 72,
+        "loss": 0.0305
+      },
+      {
+        "step": 73,
+        "loss": 0.0283
+      },
+      {
+        "step": 74,
+        "loss": 0.0244
+      },
+      {
+        "step": 75,
+        "loss": 0.0401
+      }
+    ],
+    "lora_dir": "/workspace/pet_micro/vlm_lora/arctic-pet-forensics-7b"
+  },
+  "before_base": {
+    "tag": "BASE_QWEN2.5_VL_7B",
+    "n_val": 50,
+    "valid_json_pct": 26.0,
+    "strict_schema_pct": 0.0,
+    "match_accuracy_pct": 18.0,
+    "match_precision_pct": 0.0,
+    "match_recall_pct": 0.0,
+    "match_f1_pct": 0.0,
+    "hard_neg_rejection_pct": 36.0,
+    "finnish_metadata_exact_pct": 11.5,
+    "mean_latency_ms": 1833.0,
+    "eval_wall_sec": 92.0,
+    "confusion": {
+      "tp": 0,
+      "tn": 9,
+      "fp": 16,
+      "fn": 25
+    }
+  },
+  "after_finetuned": {
+    "tag": "FINETUNED_PET_FORENSICS_7B",
+    "n_val": 50,
+    "valid_json_pct": 100.0,
+    "strict_schema_pct": 100.0,
+    "match_accuracy_pct": 82.0,
+    "match_precision_pct": 75.0,
+    "match_recall_pct": 96.0,
+    "match_f1_pct": 84.21,
+    "hard_neg_rejection_pct": 68.0,
+    "finnish_metadata_exact_pct": 100.0,
+    "mean_latency_ms": 2878.6,
+    "eval_wall_sec": 144.3,
+    "confusion": {
+      "tp": 24,
+      "tn": 17,
+      "fp": 8,
+      "fn": 1
+    }
+  },
+  "delta": {
+    "strict_schema_gain_pp": 100.0,
+    "match_accuracy_gain_pp": 64.0,
+    "match_f1_gain_pp": 84.21,
+    "hard_neg_rejection_gain_pp": 32.0,
+    "finnish_metadata_gain_pp": 88.5
+  }
+}

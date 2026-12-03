@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arctic Pet Radar — Verda B200 Live Per-Pet Micro-Fine-Tune & Forensics VLM</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1628;
+      --panel2: #131e36;
+      --border: #233354;
+      --text: #e6eefc;
+      --muted: #8ea2c8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #112240 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 22px 60px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .brand h1 { font-size: 1.55rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600; background: #162442; border: 1px solid var(--border);
+    }
+    .badge.green { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .badge.blue { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
+    .badge.purple { background: rgba(168,85,247,0.14); border-color: rgba(168,85,247,0.45); color: #d8b4fe; }
+    .badge.amber { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .telemetry-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .card h2 { font-size: 1.08rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .preset-item {
+      background: var(--panel2); border: 2px solid transparent; border-radius: 10px; padding: 8px;
+      cursor: pointer; transition: all 0.15s; text-align: center;
+    }
+    .preset-item:hover { border-color: #3b5588; }
+    .preset-item.active { border-color: var(--accent); background: #172748; }
+    .preset-item img { width: 100%; height: 78px; object-fit: cover; border-radius: 7px; }
+    .preset-name { font-weight: 600; font-size: 0.86rem; margin-top: 5px; }
+    .preset-city { font-size: 0.74rem; color: var(--muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: white; }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #059669); color: white; }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #9333ea); color: white; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .metric-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .pill {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+    .pill strong { color: var(--accent); }
+    .thumb-strip { display: flex; gap: 8px; margin: 8px 0 12px; }
+    .thumb-strip img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #17233b; border-radius: 99px; overflow: hidden; display: flex; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .match-card {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 0.78rem;
+    }
+    .match-card.hit { border: 2px solid var(--green); box-shadow: 0 0 16px rgba(34,197,94,0.25); }
+    .match-card img { width: 100%; height: 110px; object-fit: cover; border-radius: 7px; margin-bottom: 6px; }
+    pre.json-box {
+      background: #050811; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-size: 0.78rem; overflow-x: auto; color: #a5f3fc; max-height: 280px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    tr.highlight { background: rgba(34,197,94,0.12); font-weight: 600; }
+    .svg-wrap { background: #070d1a; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; }
+    .alert-box {
+      background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.45); border-radius: 10px;
+      padding: 12px; margin-top: 10px; font-size: 0.85rem;
+    }
+    .alert-box.reject {
+      background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.45);
+    }
+    input[type="file"] { font-size: 0.82rem; color: var(--muted); }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>🐾 Arctic Pet Radar <span class="badge blue">Verda B200 + 8×H100</span> <span class="badge green">CREEM MoR</span> <span class="badge purple">Keenable Live Web</span></h1>
+      <p>Unified 3-Tier Fine-Tuned Stack: Arctic-Pet-ReID (8× H100) → 0.67s Per-Pet Micro-Fine-Tune (B200) → Qwen2.5-VL-7B Forensics LoRA</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-outline" href="/pitch/" target="_blank" style="text-decoration:none;">🎤 Pitch Deck</a>
+      <a class="btn btn-outline" href="/mascot/" target="_blank" style="text-decoration:none;">🐶 Mascot UI</a>
+      <a class="btn btn-outline" href="/docs" target="_blank" style="text-decoration:none;">⚡ API Docs</a>
+      <button class="btn btn-outline" onclick="openCreemCheckout()">💳 Buy +10 Credits (CREEM)</button>
+      <button class="btn btn-outline" onclick="grantDemoCredits()">+10 Test</button>
+    </div>
+  </header>
+
+  <div class="telemetry-bar">
+    <div class="stat-card">
+      <div class="stat-label">Verda GPU Compute</div>
+      <div class="stat-val" id="gpu-name">NVIDIA B200</div>
+      <div class="stat-sub" id="gpu-stats">Loading telemetry...</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CREEM Partner Ledger (Agria FI)</div>
+      <div class="stat-val"><span id="creem-balance">--</span> <span style="font-size:0.82rem;color:var(--muted)">credits</span></div>
+      <div class="stat-sub" id="creem-store">CREEM Test Sandbox</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Per-Pet Fine-Tune Speed</div>
+      <div class="stat-val" id="last-ft-speed" style="color:var(--green)">~0.68 s</div>
+      <div class="stat-sub" id="last-ft-sub">89 custom models/min on 1× B200</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Forensics VLM Engine</div>
+      <div class="stat-val" style="font-size:0.98rem" id="vlm-mode">Loading...</div>
+      <div class="stat-sub" id="gallery-stat">HBM3e Shelter Bank</div>
+    </div>
+  </div>
+
+  <!-- STAGE 1 & 2 -->
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>1. Report Lost Pet → Live Per-Pet Fine-Tune</span>
+        <span class="badge blue">Real PyTorch Training on B200</span>
+      </h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        Pick an <b>unseen held-out lost dog</b> (never in the gallery) or upload your own pet photo.
+        Debits 1 CREEM partner credit, generates 36 Shelter-Cam views, mines 160 lookalikes in HBM3e, and trains a custom neural adapter live.
+      </p>
+      <div class="presets" id="preset-grid"></div>
+
+      <div id="selected-preview" style="display:none;margin-bottom:12px;">
+        <div style="font-size:0.8rem;color:var(--muted)">Owner's Uploaded Photos (3) vs. Held-Out Unseen Shelter-Cam Intake Photo:</div>
+        <div class="thumb-strip" id="selected-thumbs"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-finetune" onclick="runPresetFineTune()">
+          ⚡ Debit 1 CREEM Credit & Fine-Tune Dedicated Model on B200
+        </button>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Or upload ANY dog/cat photo for an instant live fine-tune:</div>
+        <div class="btn-row">
+          <input type="file" id="upload-files" accept="image/*" multiple />
+          <button class="btn btn-outline" onclick="runUploadFineTune()">Upload & Fine-Tune</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>2. Live B200 Training Telemetry & Separation</span>
+        <span class="badge green" id="ft-status-badge">Ready</span>
+      </h2>
+      <div id="ft-empty" style="color:var(--muted);font-size:0.88rem;padding:24px 0;">
+        Click <b>Fine-Tune Dedicated Model</b> to watch real PyTorch gradient descent train a pet-specific Re-ID adapter in under 1 second on NVIDIA B200.
+      </div>
+      <div id="ft-results" style="display:none;">
+        <div class="metric-pills" id="ft-pills"></div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Live Optimization Loss Curve (90 AdamW Steps, BF16):</div>
+        <div class="svg-wrap" id="loss-svg"></div>
+
+        <div style="font-size:0.82rem;font-weight:600;margin-top:12px;margin-bottom:6px;">
+          Unseen Shelter-Cam Photo vs. Hardest Same-Breed Lookalikes (Before → After):
+        </div>
+        <div id="separation-bars"></div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;" id="creem-tx-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: SCAN & KEENABLE + VLM FORENSICS -->
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>3. Sub-Millisecond Gallery Scan & Live Keenable Web</span>
+        <span class="badge purple">Keenable Search + Live Fetch</span>
+      </h2>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-green" id="btn-keenable" onclick="runKeenableScan()">
+          🌐 Live Fetch Finnish Shelters via Keenable (max_age_hours=0)
+        </button>
+      </div>
+      <div id="scan-summary" style="font-size:0.84rem;color:var(--muted);">Run a per-pet fine-tune to scan all 4,577 shelter photos in &lt;1 ms.</div>
+      <div class="match-grid" id="scan-grid"></div>
+      <div id="keenable-out" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>4. Fine-Tuned Qwen2.5-VL-7B Pet-Forensics Verification</span>
+        <span class="badge amber">BF16 LoRA on Verda B200</span>
+      </h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        Verifies the top candidate visually AND parses messy Finnish/Swedish municipal shelter listings into strict JSON before calling/SMSing the owner.
+      </p>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-purple" id="btn-vlm-match" onclick="runVlmVerify('true_match')">
+          🔬 Verify #1 Match (True Lost Pet)
+        </button>
+        <button class="btn btn-outline" id="btn-vlm-neg" onclick="runVlmVerify('hard_lookalike')">
+          🛡️ Test Hard Lookalike Rejection
+        </button>
+      </div>
+      <div id="vlm-result">
+        <div style="color:var(--muted);font-size:0.85rem;">Click a button above to run live Qwen2.5-VL-7B Pet-Forensics inference on B200.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 4: SCIENTIFIC BENCHMARKS -->
+  <div class="card">
+    <h2>
+      <span>📊 Verda NVIDIA B200 Scientific Benchmarks (Strictly Unseen Held-Out Pets)</span>
+      <span class="badge green">Zero Data Leakage</span>
+    </h2>
+    <div class="grid-2" style="margin-bottom:0;margin-top:8px;">
+      <div>
+        <h3 style="font-size:0.94rem;color:var(--accent);margin-bottom:6px;">A. Per-Pet Micro-Fine-Tuning (100 Unseen Dogs vs. Strictly Unseen Future Shelters)</h3>
+        <div id="bench-micro-table" style="color:var(--muted);font-size:0.84rem;">Loading benchmark...</div>
+      </div>
+      <div>
+        <h3 style="font-size:0.94rem;color:var(--purple);margin-bottom:6px;">B. Qwen2.5-VL-7B Pet-Forensics LoRA (Base vs. Fine-Tuned on 50 Unseen Pairs)</h3>
+        <div id="bench-vlm-table" style="color:var(--muted);font-size:0.84rem;">Loading benchmark...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let presets = [];
+let selectedPreset = null;
+let lastFineTuneData = null;
+
+async function fetchJson(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) {
+    const txt = await r.text();
+    throw new Error(`${r.status}: ${txt}`);
+  }
+  return r.json();
+}
+
+async function refreshTelemetry() {
+  try {
+    const [gpu, cr] = await Promise.all([
+      fetchJson('/api/v1/gpu-status'),
+      fetchJson('/api/v1/creem/status'),
+    ]);
+    document.getElementById('gpu-name').textContent = gpu.gpu_name || 'NVIDIA B200';
+    document.getElementById('gpu-stats').textContent =
+      `VRAM ${gpu.vram_used_gb}/${gpu.vram_total_gb} GB · Util ${gpu.gpu_util_pct}% · ${gpu.temp_c}°C · ${gpu.power_w}W`;
+    document.getElementById('vlm-mode').textContent = gpu.vlm_mode || 'ready';
+    document.getElementById('gallery-stat').textContent =
+      `${gpu.backbone_label || 'Unified Backbone'} · ${gpu.gallery_size || 0} vectors in HBM3e`;
+    document.getElementById('creem-balance').textContent = cr.balance;
+    document.getElementById('creem-store').textContent = `Store ${cr.store_id || 'sandbox'} · Prod ${cr.product_id || ''}`;
+  } catch (e) { console.error(e); }
+}
+
+async function loadPresets() {
+  const data = await fetchJson('/api/v1/presets');
+  presets = data.presets || [];
+  const grid = document.getElementById('preset-grid');
+  grid.innerHTML = '';
+  presets.forEach((p, idx) => {
+    const div = document.createElement('div');
+    div.className = 'preset-item' + (idx === 0 ? ' active' : '');
+    div.onclick = () => selectPreset(idx);
+    div.innerHTML = `<img src="${p.owner_thumbs[0]}" /><div class="preset-name">${p.name}</div><div class="preset-city">${p.city} · ${p.preset_id}</div>`;
+    grid.appendChild(div);
+  });
+  if (presets.length) selectPreset(0);
+}
+
+function selectPreset(idx) {
+  selectedPreset = presets[idx];
+  document.querySelectorAll('.preset-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+  document.getElementById('selected-preview').style.display = 'block';
+  const strip = document.getElementById('selected-thumbs');
+  strip.innerHTML = selectedPreset.owner_thumbs.map(t => `<img src="${t}" title="Owner photo" />`).join('')
+    + `<div style="display:flex;align-items:center;color:var(--muted);padding:0 4px;">→</div>`
+    + `<img src="${selectedPreset.shelter_thumb}" style="border:2px solid var(--amber);" title="Unseen Shelter-Cam photo" />`;
+}
+
+function renderLossSvg(curve) {
+  if (!curve || curve.length < 2) return '';
+  const w = 480, h = 100, pad = 12;
+  const mn = Math.min(...curve), mx = Math.max(...curve);
+  const span = Math.max(mx - mn, 0.01);
+  const pts = curve.map((v, i) => {
+    const x = pad + (i / (curve.length - 1)) * (w - 2 * pad);
+    const y = h - pad - ((v - mn) / span) * (h - 2 * pad);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="96">
+    <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" />
+    <text x="${pad}" y="14" fill="#8ea2c8" font-size="11">Start: ${curve[0].toFixed(3)}</text>
+    <text x="${w - 92}" y="${h - 4}" fill="#22c55e" font-size="11">Final: ${curve[curve.length-1].toFixed(3)}</text>
+  </svg>`;
+}
+
+function renderFineTuneOutput(data) {
+  lastFineTuneData = data;
+  const m = data.finetune_metrics;
+  document.getElementById('ft-empty').style.display = 'none';
+  document.getElementById('ft-results').style.display = 'block';
+  document.getElementById('ft-status-badge').textContent = `Trained in ${m.total_ms} ms`;
+  document.getElementById('last-ft-speed').textContent = `${(m.total_ms / 1000).toFixed(2)} s`;
+  document.getElementById('last-ft-sub').textContent = `${(60000 / m.total_ms).toFixed(0)} custom models/min on 1× B200`;
+  document.getElementById('creem-balance').textContent = data.creem_balance;
+
+  document.getElementById('ft-pills').innerHTML = `
+    <div class="pill">Total: <strong>${m.total_ms} ms</strong></div>
+    <div class="pill">90 Grad Steps: <strong>${m.train_ms} ms</strong></div>
+    <div class="pill">Mine 160 Hard Negs: <strong>${m.mine_ms} ms</strong></div>
+    <div class="pill">Adapter Size: <strong>${(m.adapter_bytes / 1024).toFixed(0)} KB</strong></div>
+  `;
+  document.getElementById('loss-svg').innerHTML = renderLossSvg(m.loss_curve);
+
+  const uv = data.unseen_shelter_verification || {
+    zero_shot_sim: m.before_pos_sim,
+    finetuned_prob: m.after_pos_prob,
+    hardest_lookalike_zs: m.before_hardest_neg_sim,
+    hardest_lookalike_ft_prob: m.after_hardest_neg_prob,
+  };
+  const bars = [
+    { label: 'Generic Zero-Shot — Unseen Shelter Photo (Real Pet)', val: uv.zero_shot_sim, color: '#64748b' },
+    { label: 'Generic Zero-Shot — Hardest Same-Breed Lookalike (FALSE ALARM RISK!)', val: uv.hardest_lookalike_zs, color: '#ef4444' },
+    { label: 'Ours (0.7s B200 Fine-Tuned) — Unseen Shelter Photo (Real Pet)', val: uv.finetuned_prob, color: '#22c55e' },
+    { label: 'Ours (0.7s B200 Fine-Tuned) — Hardest Same-Breed Lookalike (REJECTED)', val: uv.hardest_lookalike_ft_prob, color: '#38bdf8' },
+  ];
+  document.getElementById('separation-bars').innerHTML = bars.map(b => `
+    <div class="bar-row">
+      <div class="bar-head"><span>${b.label}</span><b>${(b.val * 100).toFixed(1)}%</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, Math.min(100, b.val * 100))}%;background:${b.color};"></div></div>
+    </div>
+  `).join('');
+
+  const tx = data.creem_ledger_entry;
+  document.getElementById('creem-tx-line').textContent =
+    `CREEM Ledger Debit: ${tx.entry_id} (${tx.amount} credit) · Ref: ${tx.reference} · Remaining balance: ${tx.balance_after}`;
+
+  // Scan results
+  const scan = data.scan_result;
+  document.getElementById('scan-summary').innerHTML =
+    `Scanned <b>${scan.n_gallery_scanned.toLocaleString()}</b> shelter photos in <b style="color:var(--green)">${scan.scan_ms} ms</b> (` +
+    `<b>${Number(scan.throughput_photos_per_sec).toLocaleString()} photos/sec</b> on Verda B200):`;
+  document.getElementById('scan-grid').innerHTML = scan.top_matches.slice(0, 6).map((c, idx) => `
+    <div class="match-card ${c.is_true_lost_pet ? 'hit' : ''}">
+      <img src="${c.thumb}" />
+      <div><b>#${idx + 1} ${c.is_true_lost_pet ? '✅ TRUE LOST PET' : 'Lookalike'}</b></div>
+      <div>Fine-Tuned: <b style="color:${c.is_true_lost_pet ? 'var(--green)' : 'var(--accent)'}">${(c.finetuned_prob * 100).toFixed(1)}%</b></div>
+      <div style="color:var(--muted)">Zero-Shot: ${(c.zero_shot_sim * 100).toFixed(1)}%</div>
+    </div>
+  `).join('');
+  refreshTelemetry();
+}
+
+async function runPresetFineTune() {
+  if (!selectedPreset) return;
+  const btn = document.getElementById('btn-finetune');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Training Custom Pet Adapter on Verda B200...';
+  try {
+    const data = await fetchJson('/api/v1/pets/finetune-preset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preset_id: selectedPreset.preset_id }),
+    });
+    renderFineTuneOutput(data);
+  } catch (e) { alert('Fine-tune failed: ' + e.message); }
+  finally {
+    btn.disabled = false;
+    btn.innerHTML = '⚡ Debit 1 CREEM Credit & Fine-Tune Dedicated Model on B200';
+  }
+}
+
+async function runUploadFineTune() {
+  const input = document.getElementById('upload-files');
+  if (!input.files.length) { alert('Select 1-5 pet photos first.'); return; }
+  const fd = new FormData();
+  fd.append('pet_name', 'UploadedPet');
+  fd.append('species', 'dog');
+  for (const f of input.files) fd.append('files', f);
+  try {
+    const data = await fetchJson('/api/v1/pets/finetune-upload', { method: 'POST', body: fd });
+    renderFineTuneOutput(data);
+  } catch (e) { alert('Upload fine-tune failed: ' + e.message); }
+}
+
+async function runKeenableScan() {
+  const btn = document.getElementById('btn-keenable');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Querying Keenable Live Shelter Web...';
+  try {
+    const city = selectedPreset ? selectedPreset.city : 'Helsinki Espoo';
+    const res = await fetchJson('/api/v1/keenable/scan-shelters', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, species: 'koira', live_fetch: true }),
+    });
+    const sr = res.search;
+    const lf = res.live_fetch;
+    document.getElementById('keenable-out').innerHTML = `
+      <div style="font-size:0.8rem;color:#c4b5fd;margin-bottom:6px;">
+        <b>Keenable Search</b> (${sr.latency_ms} ms) found ${sr.results.length} shelter sources ·
+        <b>Keenable Live Fetch</b> (max_age_hours=0): ${lf ? lf.latency_ms + ' ms' : 'n/a'}
+      </div>
+      <pre class="json-box">${JSON.stringify({ search_urls: sr.results.map(r => ({ title: r.title, url: r.url })), live_fetch_pages: lf ? lf.pages.map(p => ({ url: p.url, structured: p.structured, n_images: p.images.length })) : [] }, null, 2)}</pre>
+    `;
+  } catch (e) {
+    document.getElementById('keenable-out').innerHTML = `<div style="color:var(--red);font-size:0.82rem;">${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🌐 Live Fetch Finnish Shelters via Keenable (max_age_hours=0)';
+  }
+}
+
+async function runVlmVerify(candidateType) {
+  const petId = lastFineTuneData ? lastFineTuneData.pet_id : (selectedPreset ? selectedPreset.preset_id : null);
+  if (!petId) { alert('Run Fine-Tune first!'); return; }
+  const el = document.getElementById('vlm-result');
+  el.innerHTML = '<div style="color:var(--accent);font-size:0.88rem;"><span class="spinner"></span> Running Fine-Tuned Qwen2.5-VL-7B Pet-Forensics on Verda B200...</div>';
+  const lookalikePath = (lastFineTuneData && lastFineTuneData.hard_lookalikes && lastFineTuneData.hard_lookalikes[0])
+    ? lastFineTuneData.hard_lookalikes[0].path : null;
+  const listing = selectedPreset ? selectedPreset.shelter_listing_text : undefined;
+  try {
+    const res = await fetchJson('/api/v1/forensics/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pet_id: petId, candidate_type: candidateType, lookalike_path: lookalikePath, listing_text: listing }),
+    });
+    const pj = res.parsed_json || {};
+    const isMatch = pj.is_same_individual;
+    el.innerHTML = `
+      <div class="metric-pills">
+        <div class="pill">Model: <strong>${res.model}</strong></div>
+        <div class="pill">B200 Latency: <strong>${res.latency_ms} ms</strong></div>
+        <div class="pill">Verdict: <strong style="color:${isMatch ? 'var(--green)' : 'var(--amber)'}">${pj.recommended_action || 'PARSED'}</strong></div>
+      </div>
+      <div class="thumb-strip">
+        <img src="${res.owner_thumb}" title="Lost Pet (Owner)" />
+        <div style="display:flex;align-items:center;color:var(--muted);">VS</div>
+        <img src="${res.candidate_thumb}" title="Shelter Intake Candidate" />
+      </div>
+      <div class="alert-box ${isMatch ? '' : 'reject'}">
+        ${isMatch
+          ? `<b>📞 AUTOMATED OWNER ALERT READY:</b> Confidence <b>${Math.round((pj.match_confidence||0)*100)}%</b> at <b>${pj.shelter_record?.shelter_name || 'Shelter'}</b> (${pj.shelter_record?.municipality || ''}) — Intake <code>${pj.shelter_record?.intake_id || ''}</code> (${pj.shelter_record?.stray_hold_days_remaining || '?'} days left).`
+          : `<b>🛡️ FALSE POSITIVE BLOCKED:</b> Same-breed lookalike rejected (confidence ${Math.round((pj.match_confidence||0)*100)}%). No false alarm sent to grieving owner.`}
+      </div>
+      <pre class="json-box" style="margin-top:8px;">${JSON.stringify(pj, null, 2)}</pre>
+    `;
+  } catch (e) {
+    el.innerHTML = `<div style="color:var(--red);font-size:0.84rem;">${e.message}</div>`;
+  }
+}
+
+async function openCreemCheckout() {
+  try {
+    const res = await fetchJson('/api/v1/creem/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ units: 1, email: 'claims@agria-demo.fi' }),
+    });
+    if (res.checkout_url) {
+      window.open(res.checkout_url, '_blank');
+    } else {
+      alert(JSON.stringify(res));
+    }
+  } catch (e) { alert('CREEM Checkout error: ' + e.message); }
+}
+
+async function grantDemoCredits() {
+  await fetchJson('/api/v1/creem/grant-demo', { method: 'POST' });
+  refreshTelemetry();
+}
+
+async function loadBenchmarks() {
+  try {
+    const b = await fetchJson('/api/v1/benchmarks');
+    if (b.micro_finetune) {
+      const mf = b.micro_finetune;
+      const m = mf.methods;
+      const rows = [
+        ['Zero-Shot SigLIP-SO400M', m.zeroshot_siglip_so400m, false],
+        ['Zero-Shot Dual Fused', m.zeroshot_dual_fused, false],
+        ['Zero-Shot DINOv2-Large', m.zeroshot_dinov2_large, false],
+        ['Ours: 0.67s B200 Per-Pet Fine-Tune', m.ours_per_pet_micro_finetune_cos || m.ours_per_pet_micro_finetune_prob, true],
+      ];
+      document.getElementById('bench-micro-table').innerHTML = `
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">
+          Mean Fine-Tune: <b style="color:var(--green)">${mf.speed.mean_finetune_total_ms} ms</b> ·
+          Throughput: <b>${mf.speed.custom_models_per_minute_1xB200} models/min</b> ·
+          Scan ${mf.n_shelter_distractors} dogs: <b>${mf.speed.mean_gallery_scan_ms} ms</b>
+        </div>
+        <table>
+          <thead><tr><th>Method</th><th>Recall@1</th><th>Recall@5</th><th>MRR</th><th>Hard-50 AUC</th><th>FPR@95%</th></tr></thead>
+          <tbody>${rows.map(([name, r, hi]) => `
+            <tr class="${hi ? 'highlight' : ''}">
+              <td>${name}</td><td>${r.recall_at_1}%</td><td>${r.recall_at_5}%</td><td>${r.mrr}</td><td>${r.hard50_roc_auc}</td><td>${r.hard50_fpr_at_95tpr}%</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+    if (b.vlm_forensics) {
+      const v = b.vlm_forensics;
+      const rows = [
+        ['Base Qwen2.5-VL-7B-Instruct', v.before_base, false],
+        ['Fine-Tuned Arctic-Pet-Forensics-7B (LoRA)', v.after_finetuned, true],
+      ];
+      document.getElementById('bench-vlm-table').innerHTML = `
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">
+          LoRA Train Time on Verda B200: <b style="color:var(--purple)">${v.training.train_wall_sec} s</b> ·
+          Peak VRAM: <b>${v.training.peak_vram_gb} GB</b> · Loss: ${v.training.initial_loss} → ${v.training.final_loss}
+        </div>
+        <table>
+          <thead><tr><th>Model (50 Unseen Pairs)</th><th>Strict JSON</th><th>Match Acc</th><th>Match F1</th><th>Hard-Neg Rej</th><th>FI Metadata</th></tr></thead>
+          <tbody>${rows.map(([name, r, hi]) => `
+            <tr class="${hi ? 'highlight' : ''}">
+              <td>${name}</td><td>${r.strict_schema_pct}%</td><td>${r.match_accuracy_pct}%</td><td>${r.match_f1_pct}%</td><td>${r.hard_neg_rejection_pct}%</td><td>${r.finnish_metadata_exact_pct}%</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } else {
+      document.getElementById('bench-vlm-table').innerHTML = '<div style="color:var(--amber);">Qwen2.5-VL-7B LoRA training/evaluation in progress...</div>';
+    }
+  } catch (e) { console.error(e); }
+}
+
+refreshTelemetry();
+loadPresets();
+loadBenchmarks();
+setInterval(refreshTelemetry, 5000);
+</script>
+</body>
+</html>
